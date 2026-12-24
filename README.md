@@ -1,194 +1,103 @@
-# SchemeSathi – Personalized Government Scheme Awareness and Recommendation Portal
+🇮🇳 SchemeSathi – Government Scheme Awareness & Recommendation Portal
 
-**Tagline:** *"Discover Benefits. Know Your Eligibility. Access Your Schemes."*
+SchemeSathi is a web-based platform that helps people discover government schemes and understand which schemes they may be eligible for based on their personal profile.
 
-SchemeSathi is a full-stack e-governance web application built with **Python (Flask)**, **MySQL 8.0**, **Flask-SQLAlchemy**, **Flask-Login**, **Bootstrap 5**, and **JavaScript**. It helps citizens discover Telangana State Government and Central Government welfare schemes tailored to their profile in **English, Telugu (తెలుగు), and Hindi (हिन्दी)**.
+Our goal is to make government welfare schemes easier to find and understand through a simple, user-friendly and multilingual platform.
 
----
+Problem Statement
 
-## Problem Statement
+Many people are unaware of government schemes and benefits available to them. Even when schemes exist, people often find it difficult to understand eligibility criteria, required documents and application procedures.
 
-Many citizens miss out on government scholarships, agricultural support, health insurance, housing grants, and pensions because:
-1. Information is fragmented across dozens of departmental portals.
-2. Eligibility rules, exceptions, and income ceilings are hard to interpret.
-3. Regional language access and required document preparation checklists are often missing.
+SchemeSathi aims to reduce this information gap by providing scheme discovery and personalized recommendations in one place.
 
-## Objectives
+ Key Features
 
-- Centralize verified Telangana State & Central Government schemes in a normalized MySQL database.
-- Provide a transparent, **database-driven rule-based recommendation engine** supporting mandatory/optional criteria, `AND`/`OR` logic groups, exclusions/exceptions, and missing-detail prompts.
-- Support **English, Telugu, and Hindi** with translations stored separately for admin review.
-- Allow citizens to browse freely, check document checklists, save schemes, and manually track applications.
-- Offer a secure, separate **Admin Console** for managing schemes, eligibility rules, documents, categories, translations, users, and messages.
+- Personalized Recommendations: Find schemes based on user profile details.
+- Eligibility Checker: Check whether a person may meet scheme requirements.
+- Scheme Discovery: Explore government schemes by category.
+- Multilingual Support: English, Telugu and Hindi.
+- Scheme Details: View benefits, eligibility, required documents and application instructions.
+- Save Schemes: Save useful schemes for future reference.
+- Application Tracking: Keep track of saved application progress.
+- Admin Dashboard: Manage scheme information and portal content.
 
----
+Technologies Used
 
-## Key Features
+Component| Technology
+Frontend| HTML, CSS, JavaScript, Bootstrap 5
+Backend| Python, Flask
+Database| MySQL / SQLite (depending on configuration)
+ORM| Flask-SQLAlchemy
+Authentication| Flask-Login
 
-- **Home Page**: Hero banner, quick eligibility previews, category grid, How It Works, Featured Verified Schemes, live database statistics, and disclaimer.
-- **Public Scheme Explorer**: Keyword search + filters by Category, State, Central/State type, and Active/Expired status.
-- **Scheme Details Page**: Overview, benefits, eligibility criteria, structured rule logic preview, step-by-step process, **interactive document checklist** (DB-synced for logged-in users, `localStorage` for guests), official URL button, and last verified date.
-- **Personalized Recommendation Engine** (`services/recommendation_engine.py` + `services/eligibility_checker.py`):
-  - Works for both guests and logged-in users.
-  - Reads eligibility rules dynamically from MySQL.
-  - Distinguishes `STRONG_MATCH`, `PARTIAL_MATCH`, `NEEDS_INFO`, and `NOT_ELIGIBLE`.
-  - Handles exceptions (e.g., income tax payers excluded from PM-KISAN & APY).
-  - Never claims guaranteed approval.
-- **Authentication & Profile**: Secure registration/login/logout with Werkzeug password hashing, duplicate email prevention, CSRF protection, and optional privacy-respecting eligibility fields.
-- **Saved Schemes & Application Tracker**: Bookmark schemes and manually track statuses (`Planning to Apply`, `Documents Prepared`, `Submitted`, `Under Review`, `Approved`, `Rejected`), reference IDs, submission dates, and personal notes.
-- **Multilingual UI & Content**: Switch seamlessly between English, Telugu, and Hindi.
-- **Admin Portal** (`/admin/login`): Separate admin authentication, dashboard analytics, full scheme CRUD, archive/delete confirmations, eligibility rule builder, document requirements manager, EN/TE/HI translation editor, categories manager, registered users list, and contact messages inbox.
+Project Modules
 
----
+1. User Registration and Login
+2. User Profile Management
+3. Scheme Discovery
+4. Eligibility Checking
+5. Recommendation Engine
+6. Multilingual Support
+7. Saved Schemes
+8. Application Tracking
+9. Admin Dashboard
 
-## Technology Stack
+Installation & Setup
 
-| Layer | Technology |
-|---|---|
-| Frontend | HTML5, CSS3, JavaScript, Bootstrap 5.3, Bootstrap Icons |
-| Backend | Python, Flask 3.1, Flask-SQLAlchemy, Flask-Login, Flask-WTF, Werkzeug |
-| Database | MySQL 8.0 (`utf8mb4_unicode_ci` via PyMySQL) |
-| Testing | pytest |
+1. Clone the repository
 
----
+git clone YOUR_REPOSITORY_URL
 
-## Folder Structure
+2. Open the project folder
 
-```text
-schemesathi/
-├── app.py                     # Flask app factory & entry point
-├── config.py                  # Environment-based MySQL & test configs
-├── extensions.py              # db, login_manager, csrf instances
-├── requirements.txt
-├── .env.example
-├── models/
-│   ├── user.py                # User, UserProfile, AdminUser, ContactMessage
-│   ├── category.py            # Category (EN/TE/HI)
-│   ├── scheme.py              # Scheme, SchemeTranslation, RuleGroups, Rules, Documents
-│   └── application.py         # Recommendation, SavedScheme, Application, UserDocumentChecklist
-├── routes/
-│   ├── main.py                # Home, About, Contact, Dashboard, Language switch
-│   ├── auth.py                # Citizen register/login/logout
-│   ├── profile.py             # Profile management
-│   ├── schemes.py             # Explore, details, checklist toggle, saved, applications
-│   ├── recommendations.py     # Find My Schemes & results
-│   └── admin.py               # Separate Admin Console CRUD
-├── services/
-│   ├── constants.py           # States, 33 Telangana districts, occupations, rule fields
-│   ├── i18n.py                # English, Telugu & Hindi UI translation dictionary
-│   ├── eligibility_checker.py # AND / OR / Exception rule evaluator
-│   ├── recommendation_engine.py
-│   └── seed_service.py        # 9 categories, 19 verified schemes + 1 labeled demo expired record
-├── templates/                 # Public & Admin Jinja2 templates
-├── static/                    # css/, js/, images/ (logo.svg, hero-pattern.svg)
-├── database/
-│   ├── schema.sql             # Normalized MySQL 8.0 DDL (14 tables)
-│   ├── seed.sql               # SQL seed script (UTF-8 / EN+TE+HI)
-│   └── init_db.py             # Python DB initializer & SQL exporter
-├── docs/
-│   └── diagrams.md            # Mermaid ER, Architecture & Workflow diagrams
-└── tests/                     # Full pytest suite
-```
+cd SchemeSathi
 
----
+3. Create a virtual environment
 
-## Setup & Installation (Windows 11 + VS Code)
+python -m venv venv
 
-### 1. Open Project & Activate Virtual Environment
+4. Install dependencies
 
-```powershell
-cd c:\Users\Dell\Desktop\schemesathi
-.venv\Scripts\activate
-```
+pip install -r requirements.txt
 
-*(If creating a fresh venv: `python -m venv .venv` then `pip install -r requirements.txt`.)*
+5. Configure environment variables
 
-### 2. Configure Environment Variables
+Create a ".env" file using ".env.example" as a reference. Add your local database configuration and secret key.
 
-Copy `.env.example` to `.env` and update your MySQL credentials:
+6. Initialize the database
 
-```powershell
-Copy-Item .env.example .env
-```
+Follow the database initialization instructions provided in the project.
 
-Edit `.env`:
-```env
-SECRET_KEY=your-strong-random-secret-key
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=schemesathi
+7. Run the application
 
-ADMIN_DEFAULT_USERNAME=admin
-ADMIN_DEFAULT_EMAIL=admin@schemesathi.gov.in
-ADMIN_DEFAULT_PASSWORD=ChangeMe@2026
-```
-
-### 3. Initialize MySQL Database
-
-**Option A – Using MySQL CLI + Python Seeder (Recommended):**
-```powershell
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "SOURCE database/schema.sql;"
-python database/init_db.py
-```
-
-**Option B – Import Schema & Seed SQL Directly in MySQL Workbench:**
-1. Open MySQL Workbench and connect to your local MySQL 8.0 server.
-2. Run `database/schema.sql`.
-3. Run `database/seed.sql`.
-4. Run `python database/init_db.py` once to create the hashed default admin user.
-
-**Quick Demo Without MySQL (Optional SQLite Mode):**
-```powershell
-$env:DATABASE_URL="sqlite:///schemesathi.db"
-python database/init_db.py
-```
-
-### 4. Run the Application
-
-```powershell
 python app.py
-```
 
-Open **http://127.0.0.1:5000** in your browser.
+Open your browser and visit:
 
----
+"http://127.0.0.1:5000"
 
-## Admin Account Setup
+Target Coverage
 
-When you run `python database/init_db.py`, the default administrator account is created from `.env`:
+- Initial Coverage: Telangana
+- Future Expansion: All India
+- Supported Languages: English, Telugu and Hindi
 
-- **Admin Portal URL:** `http://127.0.0.1:5000/admin/login`
-- **Username:** value of `ADMIN_DEFAULT_USERNAME` (default: `admin`)
-- **Password:** value of `ADMIN_DEFAULT_PASSWORD` (fallback dev default: `Admin@12345` — **change in production!**)
+Future Enhancements
 
----
+- Expand scheme coverage across all Indian states.
+- Add more government schemes from verified official sources.
+- Improve recommendation accuracy.
+- Add more Indian regional languages.
+- Provide direct links to official scheme application portals.
 
-## Verified Data Policy & Seed Summary
+Disclaimer
 
-- Seeded with **9 welfare categories**, **19 verified real Telangana State & Central Government schemes** (with official government URLs verified as of `2026-12-24`), and **1 clearly labeled fictional expired demonstration record** (`DEMO-EXPIRED-SAMPLE`) strictly to demonstrate the Active/Expired filter and Admin archival workflow.
-- Full **English, Telugu, and Hindi** translations are stored separately in `scheme_translations`, `categories`, and `scheme_documents`.
+SchemeSathi is an informational platform. Eligibility results are indicative only and do not guarantee approval or benefits. Final eligibility and application decisions are made by the respective government departments.
 
----
+Project Purpose
 
-## Running Tests
-
-```powershell
-.venv\Scripts\python.exe -m pytest -v
-```
+Developed as a college academic project to improve awareness and accessibility of government welfare schemes through technology.
 
 ---
 
-## Diagrams
-
-See [docs/diagrams.md](docs/diagrams.md) for:
-- Database ER Diagram (14 tables)
-- System Architecture Diagram
-- Recommendation Engine Workflow Diagram
-
----
-
-## Disclaimer
-
-SchemeSathi is an awareness and recommendation portal for educational and informational purposes. Recommendations indicate potential suitability and do **not** guarantee government approval. Always confirm final eligibility and apply on official government websites.
+Made with for better awareness of government schemes.
