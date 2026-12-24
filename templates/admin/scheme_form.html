@@ -1,0 +1,131 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}{{ 'Edit Scheme' if scheme else 'Add New Scheme' }} – SchemeSathi Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">{{ 'Edit Scheme: ' + scheme.code if scheme else 'Add New Scheme' }}</h2>
+    {% if scheme %}
+    <div class="d-flex gap-2 mt-2">
+      <a href="{{ url_for('admin.scheme_rules', scheme_id=scheme.id) }}" class="btn btn-sm btn-outline-info">Eligibility Rules</a>
+      <a href="{{ url_for('admin.scheme_documents', scheme_id=scheme.id) }}" class="btn btn-sm btn-outline-secondary">Documents Checklist</a>
+      <a href="{{ url_for('admin.scheme_translations', scheme_id=scheme.id) }}" class="btn btn-sm btn-outline-dark">EN / TE / HI Translations</a>
+      <a href="{{ url_for('schemes.scheme_details', code=scheme.code) }}" target="_blank" class="btn btn-sm btn-outline-success">Preview Public Page</a>
+    </div>
+    {% endif %}
+  </div>
+  <a href="{{ url_for('admin.schemes_list') }}" class="btn btn-outline-secondary">&larr; Back to Schemes</a>
+</div>
+
+<form method="POST" class="ss-card p-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Scheme Code *</label>
+      <input type="text" name="code" class="form-control" value="{{ scheme.code if scheme else '' }}" {% if scheme %}readonly{% else %}required{% endif %} placeholder="e.g., TG-NEW-SCHEME">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Category *</label>
+      <select name="category_id" class="form-select" required>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if scheme and scheme.category_id == c.id %}selected{% endif %}>{{ c.name_en }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Type *</label>
+      <select name="scheme_type" class="form-select">
+        <option value="STATE" {% if scheme and scheme.scheme_type == 'STATE' %}selected{% endif %}>STATE</option>
+        <option value="CENTRAL" {% if scheme and scheme.scheme_type == 'CENTRAL' %}selected{% endif %}>CENTRAL</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">State *</label>
+      <select name="state" class="form-select">
+        <option value="ALL" {% if scheme and scheme.state == 'ALL' %}selected{% endif %}>ALL (Central)</option>
+        {% for st in states %}
+        <option value="{{ st }}" {% if (scheme and scheme.state == st) or (not scheme and st == 'Telangana') %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Status</label>
+      <select name="status" class="form-select">
+        <option value="ACTIVE" {% if scheme and scheme.status == 'ACTIVE' %}selected{% endif %}>ACTIVE</option>
+        <option value="EXPIRED" {% if scheme and scheme.status == 'EXPIRED' %}selected{% endif %}>EXPIRED</option>
+        <option value="ARCHIVED" {% if scheme and scheme.status == 'ARCHIVED' %}selected{% endif %}>ARCHIVED</option>
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Government Department *</label>
+      <input type="text" name="department" class="form-control" required value="{{ scheme.department if scheme else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Application Deadline</label>
+      <input type="date" name="application_deadline" class="form-control" value="{{ scheme.application_deadline.strftime('%Y-%m-%d') if scheme and scheme.application_deadline else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Last Verified Date</label>
+      <input type="date" name="last_verified_date" class="form-control" value="{{ scheme.last_verified_date.strftime('%Y-%m-%d') if scheme and scheme.last_verified_date else '' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Official Application URL *</label>
+      <input type="url" name="official_url" class="form-control" required value="{{ scheme.official_url if scheme else '' }}" placeholder="https://...">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Reference / Source URL</label>
+      <input type="url" name="source_url" class="form-control" value="{{ scheme.source_url if scheme and scheme.source_url else '' }}" placeholder="https://...">
+    </div>
+
+    <div class="col-md-8">
+      <label class="form-label fw-semibold small">Verification Note</label>
+      <input type="text" name="verification_note" class="form-control" value="{{ scheme.verification_note if scheme and scheme.verification_note else '' }}">
+    </div>
+    <div class="col-md-4 d-flex align-items-end gap-4 pb-2">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" {% if scheme and scheme.is_featured %}checked{% endif %}>
+        <label class="form-check-label small" for="isFeatured">Featured on Home</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="is_verified" id="isVerified" {% if (scheme and scheme.is_verified) or not scheme %}checked{% endif %}>
+        <label class="form-check-label small" for="isVerified">Verified Official</label>
+      </div>
+    </div>
+
+    <hr class="my-3">
+    <h5 class="fw-bold mb-0">English Content (Primary)</h5>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Scheme Name (English) *</label>
+      <input type="text" name="name_en" class="form-control" required value="{{ en_tr.name if en_tr else '' }}">
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Short Description (English)</label>
+      <input type="text" name="short_description_en" class="form-control" value="{{ en_tr.short_description if en_tr else '' }}">
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Full Description (English)</label>
+      <textarea name="description_en" class="form-control" rows="3">{{ en_tr.description if en_tr else '' }}</textarea>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Benefits (English)</label>
+      <textarea name="benefits_en" class="form-control" rows="3">{{ en_tr.benefits if en_tr else '' }}</textarea>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Eligibility Summary (English)</label>
+      <textarea name="eligibility_summary_en" class="form-control" rows="3">{{ en_tr.eligibility_summary if en_tr else '' }}</textarea>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Application Process (one step per line)</label>
+      <textarea name="application_process_en" class="form-control" rows="3">{{ en_tr.application_process if en_tr else '' }}</textarea>
+    </div>
+
+    <div class="col-12 pt-2">
+      <button type="submit" class="btn btn-ss-primary px-4">
+        <i class="bi bi-save me-2"></i>{{ 'Update Scheme' if scheme else 'Create Scheme' }}
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}{{ t('brand_name') }} – {{ t('hero_heading') }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="ss-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 fade-up">
+        <div class="ss-hero-badge mb-4">
+          <i class="bi bi-patch-check-fill text-warning"></i>
+          <span>{{ t('hero_badge') }}</span>
+        </div>
+        <h1 class="display-4 fw-extrabold mb-3 lh-sm" style="font-weight: 800;">
+          {{ t('hero_heading') }}
+        </h1>
+        <p class="lead opacity-90 mb-4 pe-lg-5">
+          {{ t('hero_subheading') }}
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('recommendations.find_schemes') }}" class="btn btn-ss-accent btn-lg px-4 shadow">
+            <i class="bi bi-magic me-2"></i>{{ t('btn_find_schemes') }}
+          </a>
+          <a href="{{ url_for('schemes.explore') }}" class="btn btn-outline-light btn-lg px-4 fw-semibold">
+            <i class="bi bi-compass me-2"></i>{{ t('btn_explore_all') }}
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small opacity-85">
+          <span><i class="bi bi-check-circle-fill text-warning me-1"></i>Rule-Based Matching</span>
+          <span><i class="bi bi-translate text-warning me-1"></i>English &middot; తెలుగు &middot; हिन्दी</span>
+          <span><i class="bi bi-shield-check text-warning me-1"></i>Verified Official Links</span>
+        </div>
+      </div>
+
+      <div class="col-lg-5 fade-up">
+        <div class="ss-hero-panel">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-stars text-warning fs-4"></i>
+            <h5 class="mb-0 fw-bold text-white">Quick Eligibility Check</h5>
+          </div>
+          <p class="small opacity-85 mb-3">Preview how SchemeSathi recommends Telangana &amp; Central welfare schemes in seconds:</p>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('recommendations.find_schemes') }}" class="text-decoration-none bg-white bg-opacity-10 rounded-3 p-3 d-flex align-items-center gap-3 text-white border border-white border-opacity-10">
+              <i class="bi bi-mortarboard-fill fs-3 text-warning"></i>
+              <div>
+                <div class="fw-semibold">Student (UG / PG / Inter)</div>
+                <small class="opacity-75">ePASS Post-Matric, PM-USP CSSS, PMKVY</small>
+              </div>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a href="{{ url_for('recommendations.find_schemes') }}" class="text-decoration-none bg-white bg-opacity-10 rounded-3 p-3 d-flex align-items-center gap-3 text-white border border-white border-opacity-10">
+              <i class="bi bi-flower1 fs-3 text-warning"></i>
+              <div>
+                <div class="fw-semibold">Farmer / Farm Laborer</div>
+                <small class="opacity-75">Rythu Bharosa, PM-KISAN, Atmeeya Bharosa</small>
+              </div>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a href="{{ url_for('recommendations.find_schemes') }}" class="text-decoration-none bg-white bg-opacity-10 rounded-3 p-3 d-flex align-items-center gap-3 text-white border border-white border-opacity-10">
+              <i class="bi bi-house-heart-fill fs-3 text-warning"></i>
+              <div>
+                <div class="fw-semibold">Families &amp; Senior Citizens</div>
+                <small class="opacity-75">Aarogyasri, Indiramma Indlu, PM-JAY, Cheyutha</small>
+              </div>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Database Statistics Section -->
+<section class="ss-stats-section py-4">
+  <div class="container">
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="ss-stat-value">{{ stats.total_schemes }}</div>
+        <div class="small text-white-50">{{ t('stat_total_schemes') }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ss-stat-value text-warning">{{ stats.active_schemes }}</div>
+        <div class="small text-white-50">{{ t('stat_active_schemes') }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ss-stat-value">{{ stats.total_categories }}</div>
+        <div class="small text-white-50">{{ t('stat_categories') }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ss-stat-value">{{ stats.total_users }}</div>
+        <div class="small text-white-50">{{ t('stat_users') }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories Grid -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center max-w-2xl mx-auto mb-5">
+      <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2 fw-semibold">9 Categories</span>
+      <h2 class="fw-bold">{{ t('section_categories') }}</h2>
+      <p class="text-muted">{{ t('section_categories_sub') }}</p>
+    </div>
+
+    <div class="row g-4">
+      {% for cat in categories %}
+      <div class="col-sm-6 col-lg-4">
+        <a href="{{ url_for('schemes.explore', category=cat.slug) }}" class="text-decoration-none text-dark">
+          <div class="ss-card ss-card-hover p-4 h-100 d-flex align-items-start gap-3">
+            <div class="ss-cat-icon flex-shrink-0" style="background-color: {{ cat.color_hex }}1a; color: {{ cat.color_hex }};">
+              <i class="bi {{ cat.icon }}"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-1">{{ cat.get_name(current_lang) }}</h5>
+              <p class="small text-muted mb-2">{{ cat.get_description(current_lang) }}</p>
+              <span class="small fw-semibold" style="color: {{ cat.color_hex }};">
+                {{ cat.schemes.filter_by(status='ACTIVE').count() }} {{ t('status_active') }} <i class="bi bi-arrow-right ms-1"></i>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How SchemeSathi Works -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">{{ t('section_how_it_works') }}</h2>
+      <p class="text-muted">{{ t('section_how_sub') }}</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-4 h-100">
+          <div class="ss-step-num mb-3">1</div>
+          <h5 class="fw-bold">{{ t('step_1_title') }}</h5>
+          <p class="text-muted small mb-0">{{ t('step_1_desc') }}</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 h-100">
+          <div class="ss-step-num mb-3">2</div>
+          <h5 class="fw-bold">{{ t('step_2_title') }}</h5>
+          <p class="text-muted small mb-0">{{ t('step_2_desc') }}</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 h-100">
+          <div class="ss-step-num mb-3">3</div>
+          <h5 class="fw-bold">{{ t('step_3_title') }}</h5>
+          <p class="text-muted small mb-0">{{ t('step_3_desc') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Verified Schemes -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+      <div>
+        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 mb-2 fw-semibold"><i class="bi bi-patch-check me-1"></i>Official Sources</span>
+        <h2 class="fw-bold mb-0">{{ t('section_featured') }}</h2>
+      </div>
+      <a href="{{ url_for('schemes.explore') }}" class="btn btn-outline-primary rounded-pill px-4">
+        {{ t('btn_explore_all') }} <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for scheme in featured_schemes %}
+      {% set tr = scheme.get_translation(current_lang) %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ss-card ss-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+            <span class="badge rounded-pill {% if scheme.scheme_type == 'CENTRAL' %}badge-central{% else %}badge-state{% endif %}">
+              {% if scheme.scheme_type == 'CENTRAL' %}{{ t('type_central') }}{% else %}{{ scheme.state }}{% endif %}
+            </span>
+            <small class="text-muted">
+              <i class="bi {{ scheme.category.icon }} me-1"></i>{{ scheme.category.get_name(current_lang) }}
+            </small>
+          </div>
+          <h5 class="fw-bold mb-2">{{ tr.name }}</h5>
+          <p class="small text-muted flex-grow-1 mb-3">{{ tr.short_description }}</p>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+            <small class="text-success fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i>{{ scheme.last_verified_date.strftime('%d %b %Y') if scheme.last_verified_date else 'Unverified' }}
+            </small>
+            <a href="{{ url_for('schemes.scheme_details', code=scheme.code) }}" class="btn btn-sm btn-ss-primary">
+              {{ t('btn_view_details') }}
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Benefits of Platform + Disclaimer -->
+<section class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">{{ t('section_benefits') }}</h2>
+    </div>
+    <div class="row g-4 mb-5">
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3 h-100 rounded-4 bg-light border">
+          <i class="bi bi-cpu fs-2 text-primary mb-2 d-block"></i>
+          <h6 class="fw-bold">Transparent Rule Engine</h6>
+          <p class="small text-muted mb-0">Clear explanations showing why each scheme matched using database-backed AND/OR rules.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3 h-100 rounded-4 bg-light border">
+          <i class="bi bi-translate fs-2 text-success mb-2 d-block"></i>
+          <h6 class="fw-bold">3-Language Support</h6>
+          <p class="small text-muted mb-0">Read navigation, scheme details, eligibility, and checklists in English, Telugu, or Hindi.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3 h-100 rounded-4 bg-light border">
+          <i class="bi bi-card-checklist fs-2 text-warning mb-2 d-block"></i>
+          <h6 class="fw-bold">Document Checklists</h6>
+          <p class="small text-muted mb-0">Track required certificates before applying — no sensitive document uploads required.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3 h-100 rounded-4 bg-light border">
+          <i class="bi bi-lock-fill fs-2 text-danger mb-2 d-block"></i>
+          <h6 class="fw-bold">Privacy-First Design</h6>
+          <p class="small text-muted mb-0">Browse freely without login. Sensitive eligibility fields are strictly optional and voluntary.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ss-disclaimer-box p-4 d-flex gap-3 align-items-start">
+      <i class="bi bi-exclamation-triangle-fill fs-4 mt-1 flex-shrink-0"></i>
+      <div>
+        <h6 class="fw-bold mb-1">{{ t('disclaimer_title') }}</h6>
+        <p class="small mb-0">{{ t('disclaimer_text') }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

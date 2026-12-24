@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login – SchemeSathi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="d-flex align-items-center min-vh-100" style="background: linear-gradient(135deg, #071d40 0%, #0b2a5b 100%);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-4">
+        <div class="ss-card p-4 p-lg-5">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" width="52" height="52" alt="SchemeSathi" class="mb-2">
+            <h4 class="fw-bold mb-1">Admin Portal</h4>
+            <p class="small text-muted mb-0">Authorized administrators only</p>
+          </div>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} small py-2">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+          {% endwith %}
+
+          <form method="POST" action="{{ url_for('admin.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Username or Email</label>
+              <input type="text" name="username" class="form-control" required value="{{ username }}" placeholder="admin">
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">Password</label>
+              <input type="password" name="password" class="form-control" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-ss-primary w-100 py-2">
+              <i class="bi bi-shield-lock me-2"></i>Sign In to Admin Console
+            </button>
+          </form>
+
+          <div class="text-center mt-4">
+            <a href="{{ url_for('main.index') }}" class="small text-muted">&larr; Back to SchemeSathi Home</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

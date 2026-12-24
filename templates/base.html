@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ t('brand_name') }} – {{ t('brand_tagline') }}{% endblock %}</title>
+  <meta name="description" content="SchemeSathi – Personalized Government Scheme Awareness and Recommendation Portal for Telangana and Central Government schemes.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <!-- Google Fonts (EN + Telugu + Hindi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div class="civic-ribbon"></div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg ss-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SchemeSathi" width="38" height="38">
+        <div class="d-flex flex-column lh-1">
+          <span class="fs-5">{{ t('brand_name') }}</span>
+          <span class="ss-brand-tagline d-none d-sm-inline">{{ t('hero_badge') }}</span>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ('schemes.explore', 'schemes.scheme_details') %}active{% endif %}" href="{{ url_for('schemes.explore') }}">{{ t('nav_explore') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ('recommendations.find_schemes', 'recommendations.find_from_profile') %}active{% endif %}" href="{{ url_for('recommendations.find_schemes') }}">{{ t('nav_find') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">{{ t('nav_about') }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}">{{ t('nav_contact') }}</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <!-- Language Selector -->
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-translate me-1"></i>{{ languages[current_lang].native }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+              {% for code, info in languages.items() %}
+              <li>
+                <a class="dropdown-item {% if code == current_lang %}active{% endif %}" href="{{ url_for('main.set_language', lang_code=code) }}">
+                  {{ info.native }} <small class="opacity-75">({{ info.name }})</small>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          {% if is_citizen %}
+          <div class="dropdown">
+            <button class="btn btn-ss-primary btn-sm dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle me-1"></i>{{ current_user.full_name.split(' ')[0] }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+              <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>{{ t('nav_dashboard') }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile.edit_profile') }}"><i class="bi bi-person-lines-fill me-2"></i>{{ t('nav_profile') }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('schemes.saved_schemes') }}"><i class="bi bi-bookmark-heart me-2"></i>{{ t('nav_saved') }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('schemes.applications') }}"><i class="bi bi-clipboard-check me-2"></i>{{ t('nav_applications') }}</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>{{ t('nav_logout') }}</a></li>
+            </ul>
+          </div>
+          {% elif is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold">
+            <i class="bi bi-shield-lock me-1"></i>{{ t('nav_admin') }}
+          </a>
+          {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">{{ t('nav_login') }}</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-ss-primary btn-sm rounded-pill px-3">{{ t('nav_register') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="container mt-3">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm auto-dismiss mb-2" role="alert">
+      {% if category == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+      {% elif category == 'danger' %}<i class="bi bi-exclamation-octagon-fill me-2"></i>
+      {% elif category == 'warning' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="ss-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SchemeSathi" width="36" height="36">
+            <span class="fs-4 fw-bold text-white">{{ t('brand_name') }}</span>
+          </div>
+          <p class="small mb-2 text-light opacity-75">{{ t('brand_tagline') }}</p>
+          <p class="small mb-0 opacity-75">{{ t('footer_disclaimer') }}</p>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-bold mb-3">{{ t('footer_quick_links') }}</h6>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="{{ url_for('main.index') }}">{{ t('nav_home') }}</a></li>
+            <li><a href="{{ url_for('schemes.explore') }}">{{ t('nav_explore') }}</a></li>
+            <li><a href="{{ url_for('recommendations.find_schemes') }}">{{ t('nav_find') }}</a></li>
+            <li><a href="{{ url_for('main.about') }}">{{ t('nav_about') }}</a></li>
+            <li><a href="{{ url_for('main.contact') }}">{{ t('nav_contact') }}</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <h6 class="text-white fw-bold mb-3">{{ t('footer_resources') }}</h6>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myScheme (India) <i class="bi bi-box-arrow-up-right ms-1"></i></a></li>
+            <li><a href="https://www.telangana.gov.in/" target="_blank" rel="noopener">Telangana State Portal <i class="bi bi-box-arrow-up-right ms-1"></i></a></li>
+            <li><a href="https://telanganaepass.cgg.gov.in/" target="_blank" rel="noopener">Telangana ePASS <i class="bi bi-box-arrow-up-right ms-1"></i></a></li>
+            <li><a href="https://scholarships.gov.in/" target="_blank" rel="noopener">National Scholarship Portal <i class="bi bi-box-arrow-up-right ms-1"></i></a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2">
+          <h6 class="text-white fw-bold mb-3">Access</h6>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a></li>
+            <li><a href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a></li>
+            <li><a href="{{ url_for('admin.login') }}"><i class="bi bi-shield-lock me-1"></i>{{ t('nav_admin') }}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="border-secondary my-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75 gap-2">
+        <span>&copy; 2026 SchemeSathi. Public Welfare Awareness &amp; Recommendation Portal.</span>
+        <span>Languages: English &middot; తెలుగు &middot; हिन्दी</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

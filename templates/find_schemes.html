@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_find') }} – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <h1 class="fw-bold mb-1"><i class="bi bi-magic me-2 text-warning"></i>{{ t('nav_find') }}</h1>
+    <p class="opacity-85 mb-0">Enter your details below to receive personalized, explainable Telangana &amp; Central Government scheme recommendations.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <form method="POST" action="{{ url_for('recommendations.find_schemes') }}" class="ss-card p-4 p-lg-5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="alert alert-primary border-0 bg-primary-subtle small mb-4">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        No account required to check eligibility! Leave optional fields blank if unsure — SchemeSathi will tell you when more details could confirm a match.
+      </div>
+
+      <h5 class="fw-bold text-primary mb-3">1. Core Profile Details</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_state') }} *</label>
+          <select id="stateSelect" name="state" class="form-select" required>
+            <option value="">-- Select State --</option>
+            {% for st in states %}
+            <option value="{{ st }}" {% if (prefill.get('state') or 'Telangana') == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4" id="districtWrapper">
+          <label class="form-label fw-semibold">{{ t('label_district') }}</label>
+          <input type="text" name="district" list="tsDistricts" class="form-control" value="{{ prefill.get('district') or '' }}" placeholder="Optional">
+          <datalist id="tsDistricts">
+            {% for d in districts %}<option value="{{ d }}">{% endfor %}
+          </datalist>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">{{ t('label_age') }} *</label>
+          <input type="number" name="age" min="0" max="120" class="form-control" value="{{ prefill.get('age') if prefill.get('age') is not none else '' }}" placeholder="e.g., 20" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">{{ t('label_residence') }}</label>
+          <select name="residence_type" class="form-select">
+            <option value="">Any / Unsure</option>
+            {% for r in residence_types %}
+            <option value="{{ r }}" {% if prefill.get('residence_type') == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_occupation') }} *</label>
+          <select name="occupation" class="form-select" required>
+            <option value="">-- Select Occupation --</option>
+            {% for occ in occupations %}
+            <option value="{{ occ }}" {% if prefill.get('occupation') == occ %}selected{% endif %}>{{ occ }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_education') }}</label>
+          <select name="education_level" class="form-select">
+            <option value="">-- Select Education --</option>
+            {% for edu in education_levels %}
+            <option value="{{ edu }}" {% if prefill.get('education_level') == edu %}selected{% endif %}>{{ edu }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_income_range') }}</label>
+          <select name="income_range" class="form-select">
+            <option value="">Prefer not to say / Unsure</option>
+            {% for code, label, _max in income_ranges %}
+            <option value="{{ code }}" {% if prefill.get('income_range') == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <h5 class="fw-bold text-primary mb-2">2. Optional Eligibility Questions</h5>
+      <p class="small text-muted mb-3">Answering relevant items improves match accuracy for scholarships, farmer support, healthcare, housing, and pensions.</p>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">{{ t('label_gender') }}</label>
+          <select name="gender" class="form-select form-select-sm">
+            <option value="">Prefer not to say</option>
+            {% for g in genders %}
+            <option value="{{ g }}" {% if prefill.get('gender') == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">{{ t('label_category') }}</label>
+          <select name="social_category" class="form-select form-select-sm">
+            <option value="">Prefer not to say</option>
+            {% for sc in social_categories %}
+            <option value="{{ sc }}" {% if prefill.get('social_category') == sc %}selected{% endif %}>{{ sc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">{{ t('label_disability') }}</label>
+          <select name="has_disability" class="form-select form-select-sm">
+            <option value="">Not specified</option>
+            <option value="yes" {% if prefill.get('has_disability') is sameas true %}selected{% endif %}>Yes</option>
+            <option value="no" {% if prefill.get('has_disability') is sameas false %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">White Ration Card / FSC?</label>
+          <select name="has_white_ration_card" class="form-select form-select-sm">
+            <option value="">Not specified</option>
+            <option value="yes" {% if prefill.get('has_white_ration_card') is sameas true %}selected{% endif %}>Yes</option>
+            <option value="no" {% if prefill.get('has_white_ration_card') is sameas false %}selected{% endif %}>No</option>
+          </select>
+        </div>
+
+        {% set opt_qs = [
+          ('is_landowner', 'Own Agricultural Land?'),
+          ('is_farmer_laborer', 'Landless Farm Laborer?'),
+          ('has_mgnregs_card', 'Have MGNREGS Job Card?'),
+          ('has_pucca_house', 'Already Own Pucca House?'),
+          ('has_lpg_connection', 'Have Domestic LPG Connection?'),
+          ('is_street_vendor', 'Urban Street Vendor?'),
+          ('is_artisan', 'Traditional Artisan?'),
+          ('is_income_tax_payer', 'Pay Income Tax?'),
+          ('is_government_employee', 'Government Employee?'),
+          ('has_girl_child_under_10', 'Girl Child Below 10 yrs?'),
+          ('is_unmarried', 'Currently Unmarried?'),
+          ('is_widow', 'Widow / Single Woman?'),
+        ] %}
+        {% for fname, flabel in opt_qs %}
+        {% set fval = prefill.get(fname) %}
+        <div class="col-md-4 col-lg-3">
+          <label class="form-label small fw-semibold">{{ flabel }}</label>
+          <select name="{{ fname }}" class="form-select form-select-sm">
+            <option value="">Not specified</option>
+            <option value="yes" {% if fval is sameas true %}selected{% endif %}>Yes</option>
+            <option value="no" {% if fval is sameas false %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2 border-top">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="show_not_eligible" value="1" id="showNotElig">
+          <label class="form-check-label small text-muted" for="showNotElig">Also include non-matching schemes in results list</label>
+        </div>
+        <button type="submit" class="btn btn-ss-accent btn-lg px-5">
+          <i class="bi bi-stars me-2"></i>{{ t('btn_get_recommendations') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

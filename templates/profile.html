@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_profile') }} – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <h1 class="fw-bold mb-1">{{ t('nav_profile') }}</h1>
+    <p class="opacity-85 mb-0">Provide only the information needed for scheme eligibility matching. Sensitive fields are strictly optional.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <form method="POST" action="{{ url_for('profile.edit_profile') }}" class="ss-card p-4 p-lg-5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <h5 class="fw-bold text-primary mb-3"><i class="bi bi-person-vcard me-2"></i>Basic Details</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t('label_full_name') }}</label>
+          <input type="text" name="full_name" class="form-control" value="{{ profile.full_name or '' }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">{{ t('label_dob') }}</label>
+          <input type="date" id="dobInput" name="date_of_birth" class="form-control" value="{{ profile.date_of_birth.strftime('%Y-%m-%d') if profile.date_of_birth else '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">{{ t('label_age') }}</label>
+          <input type="number" id="ageInput" name="age" min="0" max="120" class="form-control" value="{{ profile.computed_age() if profile.computed_age() is not none else '' }}" placeholder="e.g., 20">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_state') }}</label>
+          <select id="stateSelect" name="state" class="form-select">
+            <option value="">-- Select State --</option>
+            {% for st in states %}
+            <option value="{{ st }}" {% if profile.state == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4" id="districtWrapper">
+          <label class="form-label fw-semibold">{{ t('label_district') }}</label>
+          <input type="text" name="district" list="telanganaDistrictList" class="form-control" value="{{ profile.district or '' }}" placeholder="Select or type district">
+          <datalist id="telanganaDistrictList">
+            {% for d in districts %}<option value="{{ d }}">{% endfor %}
+          </datalist>
+          <div id="telanganaDistrictNote" class="form-text small">All 33 Telangana districts supported in suggestions.</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_residence') }}</label>
+          <select name="residence_type" class="form-select">
+            <option value="">-- Select --</option>
+            {% for r in residence_types %}
+            <option value="{{ r }}" {% if profile.residence_type == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_occupation') }}</label>
+          <select name="occupation" class="form-select">
+            <option value="">-- Select Occupation --</option>
+            {% for occ in occupations %}
+            <option value="{{ occ }}" {% if profile.occupation == occ %}selected{% endif %}>{{ occ }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_education') }}</label>
+          <select name="education_level" class="form-select">
+            <option value="">-- Select Education --</option>
+            {% for edu in education_levels %}
+            <option value="{{ edu }}" {% if profile.education_level == edu %}selected{% endif %}>{{ edu }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ t('label_language') }}</label>
+          <select name="preferred_language" class="form-select">
+            {% for code, info in languages.items() %}
+            <option value="{{ code }}" {% if profile.preferred_language == code %}selected{% endif %}>{{ info.native }} ({{ info.name }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t('label_income_range') }}</label>
+          <select name="income_range" class="form-select">
+            <option value="">-- Select Income Range --</option>
+            {% for code, label, _max in income_ranges %}
+            <option value="{{ code }}" {% if profile.income_range == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t('label_annual_income') }}</label>
+          <input type="number" name="annual_income" min="0" step="1000" class="form-control" value="{{ profile.annual_income if profile.annual_income is not none else '' }}" placeholder="Optional exact amount">
+        </div>
+      </div>
+
+      <hr class="my-4">
+      <h5 class="fw-bold text-primary mb-2"><i class="bi bi-shield-lock me-2"></i>Optional &amp; Voluntary Eligibility Details</h5>
+      <p class="small text-muted mb-3">Providing these optional fields helps the engine evaluate category-specific schemes, exemptions, and exclusions accurately. Leave blank if you prefer not to share.</p>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold small">{{ t('label_gender') }}</label>
+          <select name="gender" class="form-select">
+            <option value="">Prefer not to say</option>
+            {% for g in genders %}
+            <option value="{{ g }}" {% if profile.gender == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold small">{{ t('label_category') }}</label>
+          <select name="social_category" class="form-select">
+            <option value="">Prefer not to say</option>
+            {% for sc in social_categories %}
+            <option value="{{ sc }}" {% if profile.social_category == sc %}selected{% endif %}>{{ sc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold small">{{ t('label_disability') }}</label>
+          <select name="has_disability" class="form-select">
+            <option value="">Prefer not to say</option>
+            <option value="yes" {% if profile.has_disability is sameas true %}selected{% endif %}>Yes</option>
+            <option value="no" {% if profile.has_disability is sameas false %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold small">Disability % (Optional)</label>
+          <input type="number" name="disability_percentage" min="0" max="100" class="form-control" value="{{ profile.disability_percentage if profile.disability_percentage is not none else '' }}">
+        </div>
+
+        {% set tri_fields = [
+          ('has_white_ration_card', 'White Ration Card / FSC Holder?', profile.has_white_ration_card),
+          ('is_landowner', 'Own Agricultural Land?', profile.is_landowner),
+          ('is_farmer_laborer', 'Landless Agricultural Laborer?', profile.is_farmer_laborer),
+          ('has_mgnregs_card', 'Active MGNREGS Job Card?', profile.has_mgnregs_card),
+          ('has_pucca_house', 'Already Own a Pucca House?', profile.has_pucca_house),
+          ('has_lpg_connection', 'Have Domestic LPG Connection?', profile.has_lpg_connection),
+          ('is_street_vendor', 'Urban Street Vendor?', profile.is_street_vendor),
+          ('is_artisan', 'Traditional Artisan / Craftsperson?', profile.is_artisan),
+          ('is_income_tax_payer', 'Pay Income Tax?', profile.is_income_tax_payer),
+          ('is_government_employee', 'Government Employee?', profile.is_government_employee),
+          ('has_girl_child_under_10', 'Have Girl Child Below 10 yrs?', profile.has_girl_child_under_10),
+          ('is_unmarried', 'Currently Unmarried?', profile.is_unmarried),
+          ('is_widow', 'Widow / Single Woman?', profile.is_widow),
+        ] %}
+        {% for fname, flabel, fval in tri_fields %}
+        <div class="col-md-4 col-lg-3">
+          <label class="form-label small fw-semibold">{{ flabel }}</label>
+          <select name="{{ fname }}" class="form-select form-select-sm">
+            <option value="">Not specified</option>
+            <option value="yes" {% if fval is sameas true %}selected{% endif %}>Yes</option>
+            <option value="no" {% if fval is sameas false %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 pt-2">
+        <button type="submit" name="action" value="save" class="btn btn-ss-primary px-4">
+          <i class="bi bi-save me-2"></i>{{ t('btn_save_changes') }}
+        </button>
+        <button type="submit" name="action" value="save_and_match" class="btn btn-ss-accent px-4">
+          <i class="bi bi-magic me-2"></i>Save &amp; Find My Schemes
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

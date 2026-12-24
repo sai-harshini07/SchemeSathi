@@ -1,0 +1,62 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Translations – {{ scheme.code }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Multilingual Content: {{ scheme.code }}</h2>
+    <p class="small text-muted mb-0">Store reviewed legal translations separately for English, Telugu, and Hindi.</p>
+  </div>
+  <a href="{{ url_for('admin.scheme_edit', scheme_id=scheme.id) }}" class="btn btn-outline-secondary">&larr; Back to Scheme</a>
+</div>
+
+<ul class="nav nav-pills mb-3" role="tablist">
+  {% for code, label in [('en', 'English'), ('te', 'తెలుగు (Telugu)'), ('hi', 'हिन्दी (Hindi)')] %}
+  <li class="nav-item" role="presentation">
+    <button class="nav-link {% if loop.first %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-{{ code }}" type="button">{{ label }}</button>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="tab-content">
+  {% for code, label in [('en', 'English'), ('te', 'Telugu'), ('hi', 'Hindi')] %}
+  {% set tr = translations.get(code) %}
+  <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="tab-{{ code }}">
+    <form method="POST" class="ss-card p-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="language_code" value="{{ code }}">
+      <h5 class="fw-bold mb-3">{{ label }} Translation ({{ code|upper }})</h5>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Scheme Name</label>
+          <input type="text" name="name" class="form-control" required value="{{ tr.name if tr else '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Short Description</label>
+          <input type="text" name="short_description" class="form-control" required value="{{ tr.short_description if tr else '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Full Description</label>
+          <textarea name="description" class="form-control" rows="3" required>{{ tr.description if tr else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Benefits</label>
+          <textarea name="benefits" class="form-control" rows="3" required>{{ tr.benefits if tr else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Eligibility Summary</label>
+          <textarea name="eligibility_summary" class="form-control" rows="3" required>{{ tr.eligibility_summary if tr else '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Application Instructions (one step per line)</label>
+          <textarea name="application_process" class="form-control" rows="3" required>{{ tr.application_process if tr else '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-ss-primary">Save {{ label }} Translation</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

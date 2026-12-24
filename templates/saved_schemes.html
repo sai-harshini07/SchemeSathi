@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_saved') }} – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <h1 class="fw-bold mb-1">{{ t('nav_saved') }}</h1>
+    <p class="opacity-85 mb-0">Quickly access schemes you bookmarked for review and application.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    {% if items %}
+    <div class="row g-4">
+      {% for item in items %}
+      {% set scheme = item.scheme %}
+      {% set tr = scheme.get_translation(current_lang) %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ss-card ss-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge rounded-pill {% if scheme.scheme_type == 'CENTRAL' %}badge-central{% else %}badge-state{% endif %}">
+              {% if scheme.scheme_type == 'CENTRAL' %}{{ t('type_central') }}{% else %}{{ scheme.state }}{% endif %}
+            </span>
+            <small class="text-muted">{{ item.created_at.strftime('%d %b %Y') }}</small>
+          </div>
+          <h5 class="fw-bold mb-2">{{ tr.name }}</h5>
+          <p class="small text-muted flex-grow-1 mb-3">{{ tr.short_description }}</p>
+          <div class="d-flex gap-2 pt-3 border-top">
+            <a href="{{ url_for('schemes.scheme_details', code=scheme.code) }}" class="btn btn-sm btn-ss-primary flex-grow-1">{{ t('btn_view_details') }}</a>
+            <form method="POST" action="{{ url_for('schemes.toggle_save', scheme_id=scheme.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ t('btn_remove') }}">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ss-card p-5 text-center">
+      <i class="bi bi-bookmark fs-1 text-muted d-block mb-3"></i>
+      <h5 class="fw-bold">No saved schemes yet</h5>
+      <p class="text-muted small">Bookmark schemes while browsing or viewing recommendations to find them here anytime.</p>
+      <a href="{{ url_for('schemes.explore') }}" class="btn btn-ss-primary">{{ t('btn_explore_all') }}</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

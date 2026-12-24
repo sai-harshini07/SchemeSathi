@@ -1,0 +1,70 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Documents Checklist – {{ scheme.code }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Required Documents: {{ scheme.code }}</h2>
+    <p class="small text-muted mb-0">{{ scheme.get_name('en') }}</p>
+  </div>
+  <a href="{{ url_for('admin.scheme_edit', scheme_id=scheme.id) }}" class="btn btn-outline-secondary">&larr; Back to Scheme</a>
+</div>
+
+<div class="ss-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Add Document Requirement</h5>
+  <form method="POST" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-2">
+      <input type="text" name="doc_code" class="form-control form-control-sm" required placeholder="CODE (e.g. AADHAAR)">
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="name_en" class="form-control form-control-sm" required placeholder="Name (English)">
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="name_te" class="form-control form-control-sm" placeholder="Name (Telugu)">
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="name_hi" class="form-control form-control-sm" placeholder="Name (Hindi)">
+    </div>
+    <div class="col-md-1 d-flex align-items-center">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="is_required" id="docReq" checked>
+        <label class="form-check-label small" for="docReq">Req</label>
+      </div>
+    </div>
+    <div class="col-md-9">
+      <input type="text" name="description_en" class="form-control form-control-sm" placeholder="Optional description / hint">
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-sm btn-ss-primary w-100">Add Document</button>
+    </div>
+  </form>
+</div>
+
+<div class="ss-card p-3">
+  <table class="table table-hover align-middle small mb-0">
+    <thead class="table-light">
+      <tr><th>Code</th><th>English</th><th>Telugu</th><th>Hindi</th><th>Type</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for doc in scheme.documents %}
+      <tr>
+        <td><code>{{ doc.doc_code }}</code></td>
+        <td class="fw-semibold">{{ doc.name_en }}</td>
+        <td>{{ doc.name_te or '—' }}</td>
+        <td>{{ doc.name_hi or '—' }}</td>
+        <td><span class="badge {% if doc.is_required %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-secondary{% endif %}">{{ 'Required' if doc.is_required else 'Optional' }}</span></td>
+        <td class="text-end">
+          <form method="POST" action="{{ url_for('admin.document_delete', doc_id=doc.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Remove this document requirement?">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted text-center">No documents added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

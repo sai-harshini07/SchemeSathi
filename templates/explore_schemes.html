@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_explore') }} – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <h1 class="fw-bold mb-1">{{ t('nav_explore') }}</h1>
+    <p class="opacity-85 mb-0">Search and filter Telangana State &amp; Central Government schemes across all welfare categories.</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Filters Bar -->
+    <form method="GET" action="{{ url_for('schemes.explore') }}" class="ss-card p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">{{ t('btn_search') }}</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="Scheme name, keyword, benefit...">
+          </div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.get_name(current_lang) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Scheme Type</label>
+          <select name="type" class="form-select">
+            <option value="">All Types</option>
+            <option value="CENTRAL" {% if filters.type == 'CENTRAL' %}selected{% endif %}>{{ t('type_central') }}</option>
+            <option value="STATE" {% if filters.type == 'STATE' %}selected{% endif %}>{{ t('type_state') }}</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">{{ t('label_state') }}</label>
+          <select name="state" class="form-select">
+            <option value="">All States</option>
+            <option value="ALL_CENTRAL" {% if filters.state == 'ALL_CENTRAL' %}selected{% endif %}>Central (Pan-India)</option>
+            {% for st in states %}
+            <option value="{{ st }}" {% if filters.state == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select">
+            <option value="ACTIVE" {% if filters.status == 'ACTIVE' %}selected{% endif %}>{{ t('status_active') }}</option>
+            <option value="EXPIRED" {% if filters.status == 'EXPIRED' %}selected{% endif %}>{{ t('status_expired') }}</option>
+            <option value="ALL" {% if filters.status == 'ALL' %}selected{% endif %}>All Statuses</option>
+          </select>
+        </div>
+        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
+          <span class="small text-muted">Showing <strong>{{ pagination.total }}</strong> scheme(s)</span>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('schemes.explore') }}" class="btn btn-sm btn-outline-secondary px-3">{{ t('btn_reset') }}</a>
+            <button type="submit" class="btn btn-sm btn-ss-primary px-4"><i class="bi bi-funnel me-1"></i>{{ t('btn_filter') }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Results Grid -->
+    {% if schemes %}
+    <div class="row g-4">
+      {% for scheme in schemes %}
+      {% set tr = scheme.get_translation(current_lang) %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ss-card ss-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div class="d-flex flex-wrap gap-1">
+              <span class="badge rounded-pill {% if scheme.scheme_type == 'CENTRAL' %}badge-central{% else %}badge-state{% endif %}">
+                {% if scheme.scheme_type == 'CENTRAL' %}{{ t('type_central') }}{% else %}{{ scheme.state }}{% endif %}
+              </span>
+              {% if scheme.status == 'ACTIVE' %}
+              <span class="badge rounded-pill bg-success-subtle text-success">{{ t('status_active') }}</span>
+              {% elif scheme.status == 'EXPIRED' %}
+              <span class="badge rounded-pill bg-secondary-subtle text-secondary">{{ t('status_expired') }}</span>
+              {% endif %}
+            </div>
+            {% if not scheme.is_verified %}
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle" title="Demonstration Record">Demo</span>
+            {% endif %}
+          </div>
+
+          <div class="small text-muted mb-2">
+            <i class="bi {{ scheme.category.icon }} me-1"></i>{{ scheme.category.get_name(current_lang) }}
+          </div>
+          <h5 class="fw-bold mb-2">{{ tr.name }}</h5>
+          <p class="small text-muted flex-grow-1 mb-3">{{ tr.short_description }}</p>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top gap-2">
+            <a href="{{ url_for('schemes.scheme_details', code=scheme.code) }}" class="btn btn-sm btn-ss-primary flex-grow-1">
+              {{ t('btn_view_details') }}
+            </a>
+            {% if is_citizen %}
+            <form method="POST" action="{{ url_for('schemes.toggle_save', scheme_id=scheme.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm {% if scheme.id in saved_ids %}btn-warning{% else %}btn-outline-secondary{% endif %}" title="{{ t('btn_save_scheme') }}">
+                <i class="bi {% if scheme.id in saved_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="mt-5" aria-label="Scheme pagination">
+      <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('schemes.explore', page=pagination.prev_num, q=filters.q, category=filters.category, state=filters.state, type=filters.type, status=filters.status) }}">&laquo;</a>
+        </li>
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+        <li class="page-item {% if p == pagination.page %}active{% endif %}">
+          <a class="page-link" href="{{ url_for('schemes.explore', page=p, q=filters.q, category=filters.category, state=filters.state, type=filters.type, status=filters.status) }}">{{ p }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('schemes.explore', page=pagination.next_num, q=filters.q, category=filters.category, state=filters.state, type=filters.type, status=filters.status) }}">&raquo;</a>
+        </li>
+      </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="ss-card p-5 text-center">
+      <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+      <h5 class="fw-bold">{{ t('no_results') }}</h5>
+      <p class="text-muted small">Try clearing one or more filters or switching the status dropdown to "All Statuses".</p>
+      <a href="{{ url_for('schemes.explore') }}" class="btn btn-ss-primary">{{ t('btn_reset') }}</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}{{ translation.name }} – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-white-50">{{ t('nav_home') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('schemes.explore') }}" class="text-white-50">{{ t('nav_explore') }}</a></li>
+        <li class="breadcrumb-item active text-white" aria-current="page">{{ scheme.code }}</li>
+      </ol>
+    </nav>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <span class="badge rounded-pill bg-light text-primary fw-semibold">
+        {% if scheme.scheme_type == 'CENTRAL' %}{{ t('type_central') }}{% else %}{{ scheme.state }} {{ t('type_state') }}{% endif %}
+      </span>
+      <span class="badge rounded-pill bg-white bg-opacity-25 text-white">
+        <i class="bi {{ scheme.category.icon }} me-1"></i>{{ scheme.category.get_name(current_lang) }}
+      </span>
+      <span class="badge rounded-pill {% if scheme.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+        {{ t('status_active') if scheme.status == 'ACTIVE' else t('status_expired') }}
+      </span>
+    </div>
+    <h1 class="fw-bold mb-2">{{ translation.name }}</h1>
+    <p class="opacity-90 mb-0">{{ scheme.department }}</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    {% if not scheme.is_verified %}
+    <div class="alert alert-warning border-warning mb-4">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Unverified / Fictional Demonstration Record:</strong> {{ scheme.verification_note }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+      <!-- Left Main Column -->
+      <div class="col-lg-8">
+        {% if eligibility_check %}
+        <div class="ss-card p-4 mb-4 border-start border-4 {% if eligibility_check.match_status == 'STRONG_MATCH' %}border-success{% elif eligibility_check.match_status == 'PARTIAL_MATCH' %}border-warning{% elif eligibility_check.match_status == 'NEEDS_INFO' %}border-primary{% else %}border-danger{% endif %}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0"><i class="bi bi-person-check me-2"></i>Your Profile Check</h6>
+            <span class="badge rounded-pill {% if eligibility_check.match_status == 'STRONG_MATCH' %}badge-match-strong{% elif eligibility_check.match_status == 'PARTIAL_MATCH' %}badge-match-partial{% elif eligibility_check.match_status == 'NEEDS_INFO' %}badge-match-info{% else %}badge-match-none{% endif %}">
+              {% if eligibility_check.match_status == 'STRONG_MATCH' %}{{ t('match_strong') }}
+              {% elif eligibility_check.match_status == 'PARTIAL_MATCH' %}{{ t('match_partial') }}
+              {% elif eligibility_check.match_status == 'NEEDS_INFO' %}{{ t('match_needs_info') }}
+              {% else %}{{ t('match_not_eligible') }}{% endif %} ({{ '%.0f'|format(eligibility_check.match_score) }}%)
+            </span>
+          </div>
+          {% if eligibility_check.matched_reasons %}
+          <ul class="small text-success mb-2">
+            {% for reason in eligibility_check.matched_reasons %}<li>{{ reason }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          {% if eligibility_check.missing_fields %}
+          <div class="small text-primary">
+            <strong>{{ t('label_missing_details') }}:</strong>
+            {% for m in eligibility_check.missing_fields %}{{ m.prompt }}{% if not loop.last %}; {% endif %}{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="ss-card p-4 mb-4">
+          <h4 class="fw-bold mb-3">Overview</h4>
+          <p class="text-muted mb-0">{{ translation.description }}</p>
+        </div>
+
+        <div class="ss-card p-4 mb-4">
+          <h4 class="fw-bold mb-3 text-success"><i class="bi bi-gift me-2"></i>{{ t('label_benefits') }}</h4>
+          <p class="mb-0">{{ translation.benefits }}</p>
+        </div>
+
+        <div class="ss-card p-4 mb-4">
+          <h4 class="fw-bold mb-3 text-primary"><i class="bi bi-check2-square me-2"></i>{{ t('label_eligibility') }}</h4>
+          <p>{{ translation.eligibility_summary }}</p>
+
+          {% if scheme.rule_groups %}
+          <h6 class="fw-bold small text-uppercase text-muted mt-3 mb-2">Structured Rule Logic</h6>
+          <div class="d-grid gap-2">
+            {% for g in scheme.rule_groups %}
+            <div class="border rounded-3 p-3 {% if g.is_exception %}bg-danger-subtle border-danger-subtle{% else %}bg-light{% endif %}">
+              <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                <span class="badge {% if g.is_exception %}bg-danger{% elif g.is_mandatory %}bg-primary{% else %}bg-info text-dark{% endif %}">
+                  {% if g.is_exception %}EXCLUSION{% elif g.is_mandatory %}MANDATORY{% else %}OPTIONAL{% endif %}
+                </span>
+                <span class="badge bg-dark-subtle text-dark">{{ g.logic_operator }}</span>
+                <strong class="small">{{ g.group_name }}</strong>
+              </div>
+              <div class="small text-muted">{{ g.get_description(current_lang) }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="ss-card p-4 mb-4">
+          <h4 class="fw-bold mb-3"><i class="bi bi-list-ol me-2 text-primary"></i>{{ t('label_application_process') }}</h4>
+          <ol class="mb-0 ps-3 d-grid gap-2">
+            {% for step in translation.application_process|split_lines %}
+            <li>{{ step.lstrip('0123456789. ') }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+
+        <!-- Interactive Document Checklist -->
+        <div class="ss-card p-4" data-doc-checklist data-scheme-code="{{ scheme.code }}" data-scheme-id="{{ scheme.id }}" data-logged-in="{{ 'true' if is_citizen else 'false' }}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="fw-bold mb-0"><i class="bi bi-card-checklist me-2 text-primary"></i>{{ t('label_documents') }}</h4>
+            <span id="docProgressLabel" class="badge bg-primary-subtle text-primary fs-6">0 / {{ documents|length }}</span>
+          </div>
+          <p class="small text-muted mb-3">Check off documents as you prepare them. {% if is_citizen %}Your progress is saved to your account.{% else %}Progress is saved locally in your browser (log in to sync across devices).{% endif %} No document uploads are required.</p>
+          <div class="progress mb-3" style="height: 8px;">
+            <div id="docProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+          </div>
+
+          <div class="d-grid gap-2">
+            {% for doc in documents %}
+            {% set is_checked = doc.id in prepared_doc_ids %}
+            <label class="doc-item d-flex align-items-start gap-3 {% if is_checked %}prepared{% endif %}" style="cursor: pointer;">
+              <input type="checkbox" class="form-check-input mt-1 doc-checkbox" data-doc-id="{{ doc.id }}" {% if is_checked %}checked{% endif %}>
+              <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="fw-semibold">{{ doc.get_name(current_lang) }}</span>
+                  {% if doc.is_required %}
+                  <span class="badge bg-danger-subtle text-danger small">Required</span>
+                  {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary small">If Applicable</span>
+                  {% endif %}
+                </div>
+                {% if doc.get_description(current_lang) %}
+                <div class="small text-muted">{{ doc.get_description(current_lang) }}</div>
+                {% endif %}
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div class="col-lg-4">
+        <div class="ss-card p-4 sticky-top" style="top: 90px;">
+          <a href="{{ scheme.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ss-primary w-100 py-2 mb-3 {% if scheme.status != 'ACTIVE' %}disabled{% endif %}">
+            <i class="bi bi-box-arrow-up-right me-2"></i>{{ t('btn_apply_official') }}
+          </a>
+
+          {% if is_citizen %}
+          <div class="d-grid gap-2 mb-4">
+            <form method="POST" action="{{ url_for('schemes.toggle_save', scheme_id=scheme.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn {% if is_saved %}btn-warning{% else %}btn-outline-primary{% endif %} w-100">
+                <i class="bi {% if is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-2"></i>{{ t('btn_saved') if is_saved else t('btn_save_scheme') }}
+              </button>
+            </form>
+            {% if existing_app %}
+            <a href="{{ url_for('schemes.applications') }}" class="btn btn-outline-success w-100">
+              <i class="bi bi-clipboard-check me-2"></i>Tracked: {{ existing_app.status }}
+            </a>
+            {% else %}
+            <form method="POST" action="{{ url_for('schemes.add_application', scheme_id=scheme.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-plus-circle me-2"></i>{{ t('btn_track_application') }}
+              </button>
+            </form>
+            {% endif %}
+          </div>
+          {% else %}
+          <div class="alert alert-light border small mb-4">
+            <a href="{{ url_for('auth.login', next=request.path) }}" class="fw-semibold">{{ t('nav_login') }}</a> to save this scheme and track your application status.
+          </div>
+          {% endif %}
+
+          <h6 class="fw-bold mb-3 border-bottom pb-2">Key Metadata</h6>
+          <dl class="small mb-0">
+            <dt class="text-muted">{{ t('label_department') }}</dt>
+            <dd class="mb-3">{{ scheme.department }}</dd>
+
+            <dt class="text-muted">{{ t('label_deadline') }}</dt>
+            <dd class="mb-3">{{ scheme.application_deadline.strftime('%d %B %Y') if scheme.application_deadline else t('label_no_deadline') }}</dd>
+
+            <dt class="text-muted">{{ t('label_last_verified') }}</dt>
+            <dd class="mb-3">
+              {% if scheme.last_verified_date %}
+              <span class="text-success fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>{{ scheme.last_verified_date.strftime('%d %B %Y') }}</span>
+              {% else %}
+              <span class="text-warning fw-semibold">Unverified Demo</span>
+              {% endif %}
+            </dd>
+
+            {% if scheme.source_url %}
+            <dt class="text-muted">{{ t('label_source_url') }}</dt>
+            <dd class="mb-0 text-truncate"><a href="{{ scheme.source_url }}" target="_blank" rel="noopener noreferrer">{{ scheme.source_url }}</a></dd>
+            {% endif %}
+          </dl>
+
+          <hr class="my-3">
+          <div class="small text-muted">
+            <i class="bi bi-shield-exclamation text-warning me-1"></i>{{ t('disclaimer_text') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

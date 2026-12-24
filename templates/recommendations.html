@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Recommended Schemes – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h1 class="fw-bold mb-1">Your Personalized Recommendations</h1>
+        <p class="opacity-85 mb-0">
+          Based on: <strong>{{ profile.get('state') or 'Any State' }}</strong>
+          {% if profile.get('age') is not none %} &middot; Age <strong>{{ profile.get('age') }}</strong>{% endif %}
+          {% if profile.get('occupation') %} &middot; <strong>{{ profile.get('occupation') }}</strong>{% endif %}
+          {% if profile.get('education_level') %} &middot; <strong>{{ profile.get('education_level') }}</strong>{% endif %}
+        </p>
+      </div>
+      <a href="{{ url_for('recommendations.find_schemes') }}" class="btn btn-outline-light">
+        <i class="bi bi-pencil-square me-2"></i>Edit My Details
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Disclaimer Banner -->
+    <div class="ss-disclaimer-box p-3 mb-4 small d-flex align-items-start gap-2">
+      <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+      <div><strong>Potential Matches Only:</strong> {{ t('disclaimer_text') }}</div>
+    </div>
+
+    <!-- Summary Counts -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="ss-card p-3 text-center border-success-subtle">
+          <div class="fs-2 fw-bold text-success">{{ summary.STRONG_MATCH }}</div>
+          <div class="small text-muted fw-semibold">{{ t('match_strong') }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ss-card p-3 text-center border-warning-subtle">
+          <div class="fs-2 fw-bold text-warning">{{ summary.PARTIAL_MATCH }}</div>
+          <div class="small text-muted fw-semibold">{{ t('match_partial') }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ss-card p-3 text-center border-primary-subtle">
+          <div class="fs-2 fw-bold text-primary">{{ summary.NEEDS_INFO }}</div>
+          <div class="small text-muted fw-semibold">{{ t('match_needs_info') }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="ss-card p-3 text-center">
+          <div class="fs-2 fw-bold text-secondary">{{ summary.NOT_ELIGIBLE }}</div>
+          <div class="small text-muted fw-semibold">{{ t('match_not_eligible') }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ranked Results -->
+    {% if results %}
+    <div class="d-grid gap-4">
+      {% for item in results %}
+      {% set scheme = item.scheme %}
+      {% set tr = item.translation %}
+      <div class="ss-card p-4 border-start border-4 {% if item.match_status == 'STRONG_MATCH' %}border-success{% elif item.match_status == 'PARTIAL_MATCH' %}border-warning{% elif item.match_status == 'NEEDS_INFO' %}border-primary{% else %}border-danger{% endif %}">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="badge rounded-pill {% if item.match_status == 'STRONG_MATCH' %}badge-match-strong{% elif item.match_status == 'PARTIAL_MATCH' %}badge-match-partial{% elif item.match_status == 'NEEDS_INFO' %}badge-match-info{% else %}badge-match-none{% endif %}">
+                {% if item.match_status == 'STRONG_MATCH' %}<i class="bi bi-check-circle-fill me-1"></i>{{ t('match_strong') }}
+                {% elif item.match_status == 'PARTIAL_MATCH' %}<i class="bi bi-pie-chart-fill me-1"></i>{{ t('match_partial') }}
+                {% elif item.match_status == 'NEEDS_INFO' %}<i class="bi bi-question-circle-fill me-1"></i>{{ t('match_needs_info') }}
+                {% else %}<i class="bi bi-x-circle-fill me-1"></i>{{ t('match_not_eligible') }}{% endif %}
+              </span>
+              <span class="badge rounded-pill {% if scheme.scheme_type == 'CENTRAL' %}badge-central{% else %}badge-state{% endif %}">
+                {% if scheme.scheme_type == 'CENTRAL' %}{{ t('type_central') }}{% else %}{{ scheme.state }}{% endif %}
+              </span>
+              <span class="small text-muted"><i class="bi {{ item.category.icon }} me-1"></i>{{ item.category.get_name(current_lang) }}</span>
+            </div>
+            <h4 class="fw-bold mb-1">{{ tr.name }}</h4>
+            <p class="small text-muted mb-0">{{ tr.short_description }}</p>
+          </div>
+          <div class="match-score-pill {% if item.match_status == 'STRONG_MATCH' %}badge-match-strong{% elif item.match_status == 'PARTIAL_MATCH' %}badge-match-partial{% elif item.match_status == 'NEEDS_INFO' %}badge-match-info{% else %}badge-match-none{% endif %}">
+            {{ '%.0f'|format(item.match_score) }}%
+            <div class="fw-normal" style="font-size: 0.65rem;">Score</div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3 h-100">
+              <div class="fw-bold small text-success mb-1"><i class="bi bi-gift me-1"></i>{{ t('label_benefits') }}</div>
+              <div class="small">{{ tr.benefits }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bg-light rounded-3 p-3 h-100">
+              <div class="fw-bold small text-primary mb-1"><i class="bi bi-lightbulb me-1"></i>{{ t('label_why_matched') }}</div>
+              {% if item.matched_reasons %}
+              <ul class="small mb-1 ps-3">
+                {% for reason in item.matched_reasons %}<li>{{ reason }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+              {% if item.failed_reasons %}
+              <ul class="small text-danger mb-1 ps-3">
+                {% for reason in item.failed_reasons %}<li>{{ reason }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+              {% if not item.matched_reasons and not item.failed_reasons %}
+              <span class="small text-muted">Additional profile details are needed to evaluate this scheme.</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if item.missing_fields %}
+        <div class="alert alert-primary border-0 bg-primary-subtle py-2 px-3 small mb-3">
+          <i class="bi bi-patch-question-fill me-1"></i>
+          <strong>{{ t('label_missing_details') }}:</strong>
+          {% for mf in item.missing_fields %}
+          {{ mf.prompt }}{% if not loop.last %}; {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if item.documents %}
+        <div class="small mb-3">
+          <strong class="text-muted me-2"><i class="bi bi-file-earmark-text me-1"></i>Key Documents:</strong>
+          {% for doc in item.documents[:4] %}
+          <span class="badge bg-light text-dark border me-1 mb-1">{{ doc.get_name(current_lang) }}</span>
+          {% endfor %}
+          {% if item.documents|length > 4 %}<span class="text-muted">+{{ item.documents|length - 4 }} more</span>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top gap-2">
+          <small class="text-muted">
+            <i class="bi bi-patch-check-fill text-success me-1"></i>{{ t('label_last_verified') }}:
+            {{ scheme.last_verified_date.strftime('%d %b %Y') if scheme.last_verified_date else 'Unverified' }}
+          </small>
+          <div class="d-flex flex-wrap gap-2">
+            {% if is_citizen %}
+            <form method="POST" action="{{ url_for('schemes.toggle_save', scheme_id=scheme.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm {% if scheme.id in saved_ids %}btn-warning{% else %}btn-outline-secondary{% endif %}">
+                <i class="bi {% if scheme.id in saved_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>{{ t('btn_saved') if scheme.id in saved_ids else t('btn_save_scheme') }}
+              </button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('schemes.scheme_details', code=scheme.code) }}" class="btn btn-sm btn-outline-primary">{{ t('btn_view_details') }}</a>
+            <a href="{{ scheme.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ss-primary">
+              {{ t('btn_apply_official') }} <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ss-card p-5 text-center">
+      <h5 class="fw-bold">No matching active schemes found yet</h5>
+      <p class="text-muted small">Try adding more optional details or exploring all schemes directly.</p>
+      <a href="{{ url_for('schemes.explore') }}" class="btn btn-ss-primary">{{ t('btn_explore_all') }}</a>
+    </div>
+    {% endif %}
+
+    {% if not_eligible_results %}
+    <div class="accordion mt-5" id="notEligibleAccordion">
+      <div class="accordion-item border-0 ss-card overflow-hidden">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNotElig">
+            Why {{ not_eligible_results|length }} scheme(s) did not match your current profile
+          </button>
+        </h2>
+        <div id="collapseNotElig" class="accordion-collapse collapse" data-bs-parent="#notEligibleAccordion">
+          <div class="accordion-body">
+            <div class="list-group list-group-flush">
+              {% for item in not_eligible_results %}
+              <div class="list-group-item px-0">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <a href="{{ url_for('schemes.scheme_details', code=item.scheme.code) }}" class="fw-semibold text-decoration-none">{{ item.translation.name }}</a>
+                    <div class="small text-danger mt-1">
+                      {% for r in item.failed_reasons %}{{ r }}{% if not loop.last %}; {% endif %}{% endfor %}
+                    </div>
+                  </div>
+                  <span class="badge badge-match-none">{{ item.scheme.state }}</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

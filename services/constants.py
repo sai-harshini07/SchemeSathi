@@ -1,0 +1,170 @@
+# Domain constants for SchemeSathi
+
+INDIAN_STATES = [
+    "Telangana",
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Puducherry",
+    "Chandigarh",
+]
+
+TELANGANA_DISTRICTS = [
+    "Adilabad",
+    "Bhadradri Kothagudem",
+    "Hanumakonda",
+    "Hyderabad",
+    "Jagtial",
+    "Jangaon",
+    "Jayashankar Bhupalpally",
+    "Jogulamba Gadwal",
+    "Kamareddy",
+    "Karimnagar",
+    "Khammam",
+    "Komaram Bheem Asifabad",
+    "Mahabubabad",
+    "Mahabubnagar",
+    "Mancherial",
+    "Medak",
+    "Medchal-Malkajgiri",
+    "Mulugu",
+    "Nagarkurnool",
+    "Nalgonda",
+    "Narayanpet",
+    "Nirmal",
+    "Nizamabad",
+    "Peddapalli",
+    "Rajanna Sircilla",
+    "Rangareddy",
+    "Sangareddy",
+    "Siddipet",
+    "Suryapet",
+    "Vikarabad",
+    "Wanaparthy",
+    "Warangal",
+    "Yadadri Bhuvanagiri",
+]
+
+OCCUPATIONS = [
+    "Student",
+    "Farmer",
+    "Agricultural Laborer",
+    "Self-Employed / Entrepreneur",
+    "Street Vendor",
+    "Artisan / Craftsperson",
+    "Unorganized Sector Worker",
+    "Salaried (Private)",
+    "Government Employee",
+    "Homemaker",
+    "Unemployed",
+    "Senior Citizen / Retired",
+    "Other",
+]
+
+EDUCATION_LEVELS = [
+    "No Formal Education",
+    "Primary (Class 1-5)",
+    "Secondary (Class 6-10)",
+    "Intermediate / Class 12",
+    "ITI / Diploma",
+    "Undergraduate",
+    "Postgraduate",
+    "Doctorate / PhD",
+]
+
+INCOME_RANGES = [
+    ("below_1l", "Below ₹1,00,000", 80000),
+    ("1l_1.5l", "₹1,00,000 – ₹1,50,000", 150000),
+    ("1.5l_2l", "₹1,50,001 – ₹2,00,000", 200000),
+    ("2l_3l", "₹2,00,001 – ₹3,00,000", 300000),
+    ("3l_5l", "₹3,00,001 – ₹5,00,000", 500000),
+    ("5l_8l", "₹5,00,001 – ₹8,00,000", 800000),
+    ("above_8l", "Above ₹8,00,000", 1000000),
+]
+
+INCOME_RANGE_MAP = {code: max_val for code, _label, max_val in INCOME_RANGES}
+
+SOCIAL_CATEGORIES = [
+    "General",
+    "BC / OBC",
+    "EWS",
+    "SC",
+    "ST",
+    "Minority",
+]
+
+GENDERS = [
+    "Female",
+    "Male",
+    "Other / Transgender",
+]
+
+RESIDENCE_TYPES = ["Rural", "Urban"]
+
+# Used by Admin Eligibility Rule Builder
+RULE_FIELDS = [
+    ("state", "State"),
+    ("age", "Age (years)"),
+    ("gender", "Gender"),
+    ("residence_type", "Residence Type (Rural/Urban)"),
+    ("occupation", "Occupation"),
+    ("education_level", "Education Level"),
+    ("annual_income", "Annual Family Income (₹)"),
+    ("social_category", "Social Category (SC/ST/BC/EWS/Minority/General)"),
+    ("has_disability", "Has Disability (boolean)"),
+    ("disability_percentage", "Disability Percentage"),
+    ("is_landowner", "Owns Agricultural Land (boolean)"),
+    ("is_farmer_laborer", "Landless Agricultural Laborer (boolean)"),
+    ("has_white_ration_card", "Has White Ration / FSC Card (boolean)"),
+    ("has_pucca_house", "Already Owns Pucca House (boolean)"),
+    ("has_lpg_connection", "Has Domestic LPG Connection (boolean)"),
+    ("is_street_vendor", "Is Urban Street Vendor (boolean)"),
+    ("is_artisan", "Traditional Artisan / Craftsperson (boolean)"),
+    ("is_income_tax_payer", "Is Income Tax Payer (boolean)"),
+    ("has_girl_child_under_10", "Has Girl Child Below 10 yrs (boolean)"),
+    ("is_unmarried", "Is Unmarried (boolean)"),
+    ("is_widow", "Is Widow / Single Woman (boolean)"),
+    ("is_government_employee", "Is Government Employee (boolean)"),
+    ("has_mgnregs_card", "Has Active MGNREGS Job Card (boolean)"),
+]
+
+RULE_OPERATORS = [
+    ("EQ", "Equals"),
+    ("NEQ", "Not Equals"),
+    ("GT", "Greater Than"),
+    ("GTE", "Greater Than or Equal"),
+    ("LT", "Less Than"),
+    ("LTE", "Less Than or Equal"),
+    ("IN", "Is One Of (JSON list)"),
+    ("NOT_IN", "Is Not One Of (JSON list)"),
+    ("BETWEEN", "Between [min, max]"),
+    ("IS_TRUE", "Is True"),
+    ("IS_FALSE", "Is False"),
+]

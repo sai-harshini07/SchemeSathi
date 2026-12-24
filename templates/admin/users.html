@@ -1,0 +1,31 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Registered Users – SchemeSathi Admin{% endblock %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-4">Registered Citizens ({{ users|length }})</h2>
+
+<div class="ss-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead class="table-light">
+        <tr><th>ID</th><th>Full Name</th><th>Email</th><th>State</th><th>Occupation</th><th>Language</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td class="fw-semibold">{{ u.full_name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.profile.state if u.profile and u.profile.state else '—' }}</td>
+          <td>{{ u.profile.occupation if u.profile and u.profile.occupation else '—' }}</td>
+          <td>{{ u.profile.preferred_language|upper if u.profile else 'EN' }}</td>
+          <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted">No users registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

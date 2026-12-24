@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_dashboard') }} – {{ t('brand_name') }}{% endblock %}
+
+{% block content %}
+<section class="ss-page-header">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h1 class="fw-bold mb-1">Welcome, {{ current_user.full_name }}</h1>
+        <p class="opacity-85 mb-0">Manage your eligibility profile, personalized recommendations, saved schemes, and applications.</p>
+      </div>
+      <a href="{{ url_for('recommendations.find_from_profile') }}" class="btn btn-ss-accent">
+        <i class="bi bi-magic me-2"></i>{{ t('btn_get_recommendations') }}
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="ss-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-muted fw-semibold">Profile Complete</div>
+              <div class="fs-2 fw-bold text-primary">{{ completeness }}%</div>
+            </div>
+            <i class="bi bi-person-check fs-2 text-primary opacity-75"></i>
+          </div>
+          <div class="progress mt-2" style="height: 6px;">
+            <div class="progress-bar bg-primary" style="width: {{ completeness }}%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ss-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-muted fw-semibold">Strong Matches</div>
+              <div class="fs-2 fw-bold text-success">{{ strong_matches }}</div>
+            </div>
+            <i class="bi bi-stars fs-2 text-success opacity-75"></i>
+          </div>
+          <a href="{{ url_for('recommendations.find_from_profile') }}" class="small text-success fw-semibold text-decoration-none">View matches &rarr;</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ss-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-muted fw-semibold">{{ t('nav_saved') }}</div>
+              <div class="fs-2 fw-bold text-warning">{{ saved_count }}</div>
+            </div>
+            <i class="bi bi-bookmark-heart fs-2 text-warning opacity-75"></i>
+          </div>
+          <a href="{{ url_for('schemes.saved_schemes') }}" class="small text-warning fw-semibold text-decoration-none">Open list &rarr;</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ss-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-muted fw-semibold">{{ t('nav_applications') }}</div>
+              <div class="fs-2 fw-bold text-dark">{{ app_count }}</div>
+            </div>
+            <i class="bi bi-clipboard-check fs-2 text-secondary opacity-75"></i>
+          </div>
+          <a href="{{ url_for('schemes.applications') }}" class="small text-primary fw-semibold text-decoration-none">Track status &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="ss-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Top Personalized Matches</h5>
+            <a href="{{ url_for('recommendations.find_schemes') }}" class="btn btn-sm btn-outline-primary">Update Details</a>
+          </div>
+          {% if recent_recs %}
+          <div class="d-grid gap-3">
+            {% for rec in recent_recs %}
+            {% set tr = rec.scheme.get_translation(current_lang) %}
+            <div class="border rounded-3 p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="flex-grow-1">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge {% if rec.match_status == 'STRONG_MATCH' %}badge-match-strong{% else %}badge-match-partial{% endif %}">
+                    {{ '%.0f'|format(rec.match_score) }}%
+                  </span>
+                  <span class="small text-muted">{{ rec.scheme.category.get_name(current_lang) }}</span>
+                </div>
+                <h6 class="fw-bold mb-0">{{ tr.name }}</h6>
+              </div>
+              <a href="{{ url_for('schemes.scheme_details', code=rec.scheme.code) }}" class="btn btn-sm btn-ss-primary">{{ t('btn_view_details') }}</a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-compass fs-1 d-block mb-2 opacity-50"></i>
+            <p class="small mb-3">Complete your profile and run the matching engine to see personalized schemes here.</p>
+            <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-sm btn-ss-primary">Complete My Profile</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="ss-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-data text-primary me-2"></i>Recent Applications</h5>
+            <a href="{{ url_for('schemes.applications') }}" class="small fw-semibold">Manage all</a>
+          </div>
+          {% if recent_apps %}
+          <div class="list-group list-group-flush">
+            {% for app in recent_apps %}
+            {% set tr = app.scheme.get_translation(current_lang) %}
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold small">{{ tr.name }}</div>
+                <small class="text-muted">{{ app.reference_number or 'No ref #' }}</small>
+              </div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill">{{ app.status }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>{{ t('label_user_maintained') }}</p>
+          {% else %}
+          <div class="text-center py-4 text-muted">
+            <p class="small mb-3">No applications tracked yet.</p>
+            <a href="{{ url_for('schemes.explore') }}" class="btn btn-sm btn-outline-primary">{{ t('nav_explore') }}</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
